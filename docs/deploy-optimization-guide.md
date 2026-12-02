@@ -56,7 +56,6 @@ $$\text{可用游戏带宽 (KB/s)} = \text{公网带宽 (Mbps)} \times 125 \time
 1. **Brotli + Gzip 双预压缩直发**：
    - 客户端构建脚本 [`apps/web/scripts/precompress.mjs`](../apps/web/scripts/precompress.mjs) 会在 `next build` 后为所有 ≥1KB 文本资源生成 `.br`（Brotli Q11）与 `.gz`（Gzip L9）。
    - `nginx` 默认开启 `gzip_static on;` 零 CPU 直发 `.gz`；若服务器编译了 `ngx_brotli` 模块，可在 `00-niuma-http.conf` 取消 `# brotli_static on;` 注释直接命中 `.br`。
-   - 精灵图集构建（`packages/pixel-assets`）自动输出无损 `.webp`（`manifest.webp = true`），支持浏览器与 Dedicated Worker 自动优先拉取更小的 WebP 图集并保留 `.png` 回退。
 2. **文件句柄与 `stat()` 元数据缓存**：
    ```nginx
    open_file_cache          max=20000 inactive=60s;
