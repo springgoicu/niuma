@@ -1,0 +1,26 @@
+node_modules/
+.pnpm-store/
+dist/
+*.tsbuildinfo
+.env
+.env.local
+.DS_Store
+
+# AI 协作工具产物与计划文档，不入库
+.codebuddy/
+
+# 本地 IDE 配置与调试日志
+.idea/
+*.iml
+*.log
+dev.log
+dev.err.log
+
+# 临时文件与构建校验产物
+_tmp_*
+.tmp-verify/
+
+# 运行时数据
+**/world-state.json
+**/world-state.json.tmp
+**/world-state.json.bad-*

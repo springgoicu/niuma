@@ -1,0 +1,47 @@
+# NIOMA 3.0 推荐 Caddy 生产反代模板（原生 HTTP/3 QUIC + 自动 Let's Encrypt TLS + /ws 升级 + 内网 /metrics 隔离）
+# 将 your.domain.example 替换为真实域名后放至 /etc/caddy/Caddyfile
+
+{
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+your.domain.example {
+	encode zstd gzip
+
+	# 启用 Cross-Origin Isolation 供 Dedicated Worker + SharedArrayBuffer 零拷贝运行
+	header {
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Embedder-Policy "require-corp"
+		Cross-Origin-Resource-Policy "same-origin"
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+	}
+
+	# Prometheus /metrics 仅允许本机/内网抓取
+	@metrics path /metrics
+	handle @metrics {
+		@denied not remote_ip 127.0.0.1 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
+		respond @denied 403
+		reverse_proxy 127.0.0.1:3001
+	}
+
+	# WebSocket 权威同步与健康检查
+	@game path /ws /ws/* /health
+	handle @game {
+		reverse_proxy 127.0.0.1:3001 {
+			flush_interval -1
+		}
+	}
+
+	# 静态图集与 Next 构建产物长期不可变缓存
+	@static path /_next/static/* /sprites/* /brand/*
+	handle @static {
+		header Cache-Control "public, max-age=31536000, immutable"
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+}

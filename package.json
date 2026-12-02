@@ -1,0 +1,24 @@
+{
+  "name": "niuma",
+  "version": "0.1.0",
+  "private": true,
+  "description": "牛马 NIOMA 架构骨架：同构类型契约、二进制协议定义与部署配置",
+  "workspaces": [
+    "packages/shared-types"
+  ],
+  "engines": {
+    "node": ">=20.11"
+  },
+  "scripts": {
+    "lint": "npm run typecheck",
+    "typecheck": "npm run typecheck --workspace=packages/shared-types",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "esbuild": "^0.25.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.2.4"
+  }
+}
